@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIFA 2026 StadiumIQ — Test Suite</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #05060b;
+      color: #f0f4ff;
+      font-family: 'Inter', -apple-system, sans-serif;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    #testResults { max-width: 900px; margin: 0 auto; }
+    h1 { font-family: 'Outfit', sans-serif; }
+    a { color: #00d4ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #9ba8cc;
+      font-size: 13px;
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&family=Inter:wght@400;600&display=swap" />
+</head>
+<body>
+  <div id="testResults">
+    <p style="color:#9ba8cc;">Loading tests...</p>
+  </div>
+
+  <!-- Stub required DOM elements that app.js/crowd.js/accessibility.js access immediately or on load -->
+  <div style="display: none;">
+    <canvas id="particlesCanvas"></canvas>
+    <div id="cd-h"></div>
+    <div id="cd-m"></div>
+    <div id="cd-s"></div>
+    <div id="opsBriefing"></div>
+    <div id="chatInput"></div>
+    <div id="chatMessages"></div>
+    <div id="chatSuggestions"></div>
+    <div id="crowdAlertBadge"></div>
+    <div id="toastContainer"></div>
+    <div id="citiesGrid"></div>
+    <div id="transportCards"></div>
+    <div id="langGrid"></div>
+    <div id="langSelect"></div>
+    <div id="activeLangDisplay"></div>
+    <div id="zoneGrid"></div>
+    <div id="crowdAlerts"></div>
+    <div id="avgDensityVal"></div>
+    <div id="crowdDangerCount"></div>
+    <div id="crowdWarnCount"></div>
+    <div id="crowdSafeCount"></div>
+    <canvas id="densityChart"></canvas>
+    <canvas id="flowChart"></canvas>
+    <select id="venueChartSelect"><option>AT&T Stadium</option></select>
+  </div>
+
+  <!-- Load all app modules in the correct sequence matching index.html -->
+  <script src="utils.js"></script>
+  <script src="navigation.js"></script>
+  <script src="transport.js"></script>
+  <script src="accessibility.js"></script>
+  <script src="crowd.js"></script>
+  <script src="app.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

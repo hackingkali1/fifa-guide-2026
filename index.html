@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- S4: Content Security Policy -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://translate.google.com https://translate.googleapis.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://maps.fifa.com; img-src 'self' data: https:; connect-src https://integrate.api.nvidia.com https://translate.googleapis.com;" />
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://translate.google.com https://translate.googleapis.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://maps.fifa.com; img-src 'self' data: https:; connect-src 'self' https://integrate.api.nvidia.com https://translate.googleapis.com;" />
   <meta name="description" content="FIFA World Cup 2026 GenAI-powered stadium operations and fan experience hub. Real-time crowd management, navigation, transport planning, multilingual assistance, and AI decision support." />
   <meta property="og:title" content="FIFA 2026 StadiumIQ — GenAI Operations Hub" />
   <meta property="og:description" content="AI-powered fan and operations experience platform for FIFA World Cup 2026 across USA, Mexico &amp; Canada." />
@@ -28,9 +28,8 @@
       }, 'gt_element');
     }
   </script>
-  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-  <!-- S1: API config loaded before app.js (keep config.js in .gitignore) -->
-  <script src="config.js"></script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <!-- S1: API keys kept entirely on the secure Node.js backend proxy -->
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
@@ -38,19 +37,23 @@
 <!-- A1: Skip-to-content link for keyboard/screen-reader users -->
 <a href="#mainContent" class="skip-link">Skip to main content</a>
 
-<!-- Animated Background -->
-<div class="bg-canvas"></div>
-<canvas class="particles-canvas" id="particlesCanvas"></canvas>
-<div class="mesh-blob blob-1"></div>
-<div class="mesh-blob blob-2"></div>
-<div class="mesh-blob blob-3"></div>
-<div class="grid-overlay"></div>
+<!-- Animated Background (decorative, hidden from AT) -->
+<div class="bg-canvas" aria-hidden="true"></div>
+<canvas class="particles-canvas" id="particlesCanvas" aria-hidden="true"></canvas>
+<div class="mesh-blob blob-1" aria-hidden="true"></div>
+<div class="mesh-blob blob-2" aria-hidden="true"></div>
+<div class="mesh-blob blob-3" aria-hidden="true"></div>
+<div class="grid-overlay" aria-hidden="true"></div>
 
 <!-- Mobile sidebar toggle -->
 <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation" data-testid="sidebar-toggle">☰</button>
 
-<!-- Toast container -->
-<div class="toast-container" id="toastContainer"></div>
+<!-- Toast container: role=status announces to screen readers -->
+<div class="toast-container" id="toastContainer"
+     role="status"
+     aria-live="polite"
+     aria-atomic="false"
+     aria-label="System notifications"></div>
 
 <!-- ─── App Shell ──────────────────────────── -->
 <div class="app-shell">
@@ -134,7 +137,10 @@
     <header class="header" role="banner">
       <div class="header-left">
         <div>
-          <div class="header-title" id="headerTitle">Operations Dashboard</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="header-title" id="headerTitle">Operations Dashboard</div>
+            <span class="nav-badge" style="background:rgba(255,169,64,0.15);color:var(--gold-400);border:1px solid rgba(255,169,64,0.3);position:relative;top:auto;transform:none;right:auto;">SIMULATED LIVE DEMO</span>
+          </div>
           <div class="header-breadcrumb" id="headerBreadcrumb">FIFA World Cup 2026 &middot; <span style="color:var(--gold-400)" aria-live="polite">Loading...</span></div>
         </div>
       </div>
@@ -164,7 +170,7 @@
     ══════════════════════════════════════════ -->
     <section class="page-section active" id="section-dashboard" aria-labelledby="dashboardTitle">
       <!-- Hero Banner -->
-      <div class="hero-banner">
+      <div class="hero-banner" role="img" aria-label="FIFA World Cup 2026 StadiumIQ Operations Hub promotional banner">
         <!-- E1: lazy-load + async decode for large hero image -->
         <img src="hero.png"
              alt="FIFA World Cup 2026 StadiumIQ Operations Hub"
@@ -172,9 +178,9 @@
              decoding="async" />
         <div class="hero-banner-overlay" aria-hidden="true"></div>
         <div class="hero-banner-content">
-          <div class="hero-tag">
-            <div class="live-dot"></div>
-            🏆 Tournament in Progress · Day 34
+          <div class="hero-tag" aria-live="polite">
+            <div class="live-dot" aria-hidden="true"></div>
+            <span aria-hidden="true">🏆</span> Tournament in Progress &middot; Day 34
           </div>
           <h2 class="hero-h1" id="dashboardTitle">
             FIFA World Cup 2026<br/>
@@ -196,30 +202,30 @@
       </div>
 
       <!-- Key Stats -->
-      <div class="grid-4 mb-4" id="statsGrid">
-        <div class="stat-card" style="--gradient: linear-gradient(90deg,#d4af37,#22e8ff)">
-          <div class="stat-icon">🏟️</div>
-          <div class="stat-value" id="statMatches">16</div>
+      <div class="grid-4 mb-4" id="statsGrid" aria-label="Live tournament statistics" role="region">
+        <div class="stat-card" style="--gradient: linear-gradient(90deg,#d4af37,#22e8ff)" aria-label="Host Cities: 16, across USA, Mexico and Canada">
+          <div class="stat-icon" aria-hidden="true">🏟️</div>
+          <div class="stat-value" id="statMatches" aria-live="off">16</div>
           <div class="stat-label">Host Cities</div>
-          <div class="stat-delta up">↑ USA · Mexico · Canada</div>
+          <div class="stat-delta up" aria-label="Hosting nations: USA, Mexico and Canada"><span aria-hidden="true">↑</span> USA &middot; Mexico &middot; Canada</div>
         </div>
-        <div class="stat-card" style="--gradient: linear-gradient(90deg,#00d4ff,#39ff88)">
-          <div class="stat-icon">👥</div>
-          <div class="stat-value" id="statFans">4.2M</div>
+        <div class="stat-card" style="--gradient: linear-gradient(90deg,#00d4ff,#39ff88)" aria-label="Fans Attended: 4.2 million, 12% above target">
+          <div class="stat-icon" aria-hidden="true">👥</div>
+          <div class="stat-value" id="statFans" aria-live="polite">4.2M</div>
           <div class="stat-label">Fans Attended</div>
-          <div class="stat-delta up">↑ 12% vs target</div>
+          <div class="stat-delta up"><span aria-hidden="true">↑</span> 12% vs target</div>
         </div>
-        <div class="stat-card" style="--gradient: linear-gradient(90deg,#39ff88,#d4af37)">
-          <div class="stat-icon">⚽</div>
-          <div class="stat-value" id="statGoals">142</div>
+        <div class="stat-card" style="--gradient: linear-gradient(90deg,#39ff88,#d4af37)" aria-label="Goals Scored: 142, average 3.9 per match">
+          <div class="stat-icon" aria-hidden="true">⚽</div>
+          <div class="stat-value" id="statGoals" aria-live="polite">142</div>
           <div class="stat-label">Goals Scored</div>
-          <div class="stat-delta up">↑ 3.9 avg/match</div>
+          <div class="stat-delta up"><span aria-hidden="true">↑</span> 3.9 avg/match</div>
         </div>
-        <div class="stat-card" style="--gradient: linear-gradient(90deg,#ff3366,#ffa940)">
-          <div class="stat-icon">🤖</div>
+        <div class="stat-card" style="--gradient: linear-gradient(90deg,#ff3366,#ffa940)" aria-label="AI Uptime: 98.7%, all systems nominal">
+          <div class="stat-icon" aria-hidden="true">🤖</div>
           <div class="stat-value">98.7%</div>
           <div class="stat-label">AI Uptime</div>
-          <div class="stat-delta up">↑ All systems nominal</div>
+          <div class="stat-delta up"><span aria-hidden="true">↑</span> All systems nominal</div>
         </div>
       </div>
 
@@ -283,28 +289,35 @@
           <!-- Next match countdown -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">⏱️ Brazil vs Argentina Kickoff</div>
+              <div class="card-title"><span aria-hidden="true">⏱️</span> Brazil vs Argentina Kickoff</div>
             </div>
-            <div class="countdown-wrap" id="countdownWrap">
+            <div class="countdown-wrap" id="countdownWrap"
+                 role="timer"
+                 aria-label="Countdown to Brazil vs Argentina kickoff"
+                 aria-live="off">
               <div class="countdown-unit"><div class="countdown-val" id="cd-h">--</div><div class="countdown-lbl">Hours</div></div>
               <div class="countdown-unit"><div class="countdown-val" id="cd-m">--</div><div class="countdown-lbl">Mins</div></div>
               <div class="countdown-unit"><div class="countdown-val" id="cd-s">--</div><div class="countdown-lbl">Secs</div></div>
             </div>
-            <div class="mt-4 text-sm text-muted">MetLife Stadium · New York · 20:00 local time</div>
+            <div class="mt-4 text-sm text-muted">MetLife Stadium &middot; New York &middot; 20:00 local time</div>
           </div>
 
           <!-- AI Ops Briefing -->
           <div class="card" style="flex:1">
             <div class="card-header">
-              <div class="card-title">🤖 AI Operations Briefing</div>
-              <span class="text-xs text-teal">Updated 2 min ago</span>
+              <div class="card-title"><span aria-hidden="true">🤖</span> AI Operations Briefing</div>
+              <span class="text-xs text-teal" aria-live="polite">Updated 2 min ago</span>
             </div>
-            <div id="opsBriefing" style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;">
-              <span class="text-gold font-bold">⚡ Priority Alert:</span> Gate C at AT&T Stadium approaching crowd density threshold (4.1 p/m²). Redirecting fans via east corridor. Morocco vs Portugal at 74' — crowd flow nominal.<br/><br/>
-              <span class="text-teal font-bold">🚌 Transport:</span> TRE Commuter Rail operating at 94% capacity. Shuttle Wave 3 deployed to Lot B. Estimated 18-min wait at CentrePort.<br/><br/>
-              <span class="text-green font-bold">♻️ Sustainability:</span> Solar array at SoFi Stadium generating 2.4 MWh today. Water conservation at 87% efficiency.
+            <div id="opsBriefing"
+                 aria-live="polite"
+                 aria-atomic="true"
+                 aria-label="AI Operations Briefing"
+                 style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;">
+              <span class="text-gold font-bold"><span aria-hidden="true">⚡</span> Priority Alert:</span> Gate C at AT&amp;T Stadium approaching crowd density threshold (4.1 p/m&sup2;). Redirecting fans via east corridor. Morocco vs Portugal at 74&prime; — crowd flow nominal.<br/><br/>
+              <span class="text-teal font-bold"><span aria-hidden="true">🚌</span> Transport:</span> TRE Commuter Rail operating at 94% capacity. Shuttle Wave 3 deployed to Lot B. Estimated 18-min wait at CentrePort.<br/><br/>
+              <span class="text-green font-bold"><span aria-hidden="true">♻️</span> Sustainability:</span> Solar array at SoFi Stadium generating 2.4 MWh today. Water conservation at 87% efficiency.
             </div>
-            <button class="btn btn-secondary btn-sm mt-4" onclick="refreshBriefing()">🔄 Refresh Briefing</button>
+            <button class="btn btn-secondary btn-sm mt-4" onclick="refreshBriefing()" aria-label="Refresh AI Operations Briefing"><span aria-hidden="true">🔄</span> Refresh Briefing</button>
           </div>
         </div>
       </div>
@@ -312,24 +325,28 @@
       <!-- Quick Module Access -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🚀 Quick Access — All Modules</div>
+          <div class="card-title"><span aria-hidden="true">🚀</span> Quick Access — All Modules</div>
         </div>
-        <div class="grid-4">
-          <button class="access-feature" onclick="navigate('navigation')" style="border:1px solid rgba(0,212,255,0.2);cursor:pointer;text-align:left;">
-            <div class="access-icon">🗺️</div>
-            <div class="access-content"><h4>Navigation</h4><p>FIFA Maps &amp; Venue Finder</p></div>
+        <div class="grid-4" role="list">
+          <button class="access-feature" onclick="navigate('navigation')" style="border:1px solid rgba(0,212,255,0.2);cursor:pointer;text-align:left;"
+                  aria-label="Navigate to Venue Navigation — FIFA Maps and Venue Finder">
+            <div class="access-icon" aria-hidden="true">🗺️</div>
+            <div class="access-content" role="listitem"><h4>Navigation</h4><p>FIFA Maps &amp; Venue Finder</p></div>
           </button>
-          <button class="access-feature" onclick="navigate('crowd')" style="border:1px solid rgba(255,51,102,0.2);cursor:pointer;text-align:left;">
-            <div class="access-icon">👥</div>
-            <div class="access-content"><h4>Crowd Mgmt</h4><p>Live density &amp; DIM-ICE alerts</p></div>
+          <button class="access-feature" onclick="navigate('crowd')" style="border:1px solid rgba(255,51,102,0.2);cursor:pointer;text-align:left;"
+                  aria-label="Navigate to Crowd Management — Live density and DIM-ICE alerts">
+            <div class="access-icon" aria-hidden="true">👥</div>
+            <div class="access-content" role="listitem"><h4>Crowd Mgmt</h4><p>Live density &amp; DIM-ICE alerts</p></div>
           </button>
-          <button class="access-feature" onclick="navigate('transport')" style="border:1px solid rgba(57,255,136,0.2);cursor:pointer;text-align:left;">
-            <div class="access-icon">🚌</div>
-            <div class="access-content"><h4>Transport</h4><p>Shuttles, rail &amp; routes</p></div>
+          <button class="access-feature" onclick="navigate('transport')" style="border:1px solid rgba(57,255,136,0.2);cursor:pointer;text-align:left;"
+                  aria-label="Navigate to Transportation — Shuttles, rail and routes">
+            <div class="access-icon" aria-hidden="true">🚌</div>
+            <div class="access-content" role="listitem"><h4>Transport</h4><p>Shuttles, rail &amp; routes</p></div>
           </button>
-          <button class="access-feature" onclick="navigate('accessibility')" style="border:1px solid rgba(212,175,55,0.2);cursor:pointer;text-align:left;">
-            <div class="access-icon">♿</div>
-            <div class="access-content"><h4>Accessibility</h4><p>Inclusive venue access</p></div>
+          <button class="access-feature" onclick="navigate('accessibility')" style="border:1px solid rgba(212,175,55,0.2);cursor:pointer;text-align:left;"
+                  aria-label="Navigate to Accessibility Services — Inclusive venue access">
+            <div class="access-icon" aria-hidden="true">♿</div>
+            <div class="access-content" role="listitem"><h4>Accessibility</h4><p>Inclusive venue access</p></div>
           </button>
         </div>
       </div>
@@ -348,16 +365,26 @@
       <!-- AI Search Bar -->
       <div class="card mb-4">
         <div class="card-header">
-          <div class="card-title">🤖 AI Venue Finder</div>
-          <span class="text-xs text-muted">Ask in any language</span>
+          <div class="card-title"><span aria-hidden="true">🤖</span> AI Venue Finder</div>
+          <span class="text-xs text-muted" id="venueSearchHint">Ask in any language</span>
         </div>
         <div style="display:flex;gap:12px;">
-          <input type="text" id="venueSearchInput" class="chat-input" style="flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:14px;color:var(--text-primary);" placeholder="e.g. 'Find the nearest accessible entrance at MetLife Stadium' or '¿Cómo llego al estadio?'" aria-label="Search for venue information" />
-          <button class="btn btn-teal" onclick="searchVenue()" id="venueSearchBtn" aria-label="Search venues">
-            🔍 Search
+          <label for="venueSearchInput" class="sr-only">Search for venue information — ask in any language</label>
+          <input type="text" id="venueSearchInput" class="chat-input"
+                 style="flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:14px;color:var(--text-primary);"
+                 placeholder="e.g. 'Find the nearest accessible entrance at MetLife Stadium'"
+                 aria-label="Search for venue information"
+                 aria-describedby="venueSearchHint"
+                 autocomplete="off"
+                 spellcheck="false"
+                 data-testid="venue-search-input" />
+          <button class="btn btn-teal" onclick="searchVenue()" id="venueSearchBtn"
+                  aria-label="Search venues with AI"
+                  data-testid="venue-search-btn">
+            <span aria-hidden="true">🔍</span> Search
           </button>
         </div>
-        <div id="venueSearchResult" style="margin-top:14px;display:none;"></div>
+        <div id="venueSearchResult" style="margin-top:14px;display:none;" aria-live="polite" aria-atomic="true" role="region" aria-label="Venue search results"></div>
       </div>
 
       <!-- FIFA Maps Embed -->
@@ -399,7 +426,7 @@
       </div>
 
       <!-- Alert banners -->
-      <div id="crowdAlerts"></div>
+      <div id="crowdAlerts" role="alert" aria-live="assertive" aria-atomic="true"></div>
 
       <!-- Live stats row -->
       <div class="grid-4 mb-4">
@@ -433,9 +460,12 @@
         <!-- Density Chart -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📈 Density Trend (Live)</div>
-            <select id="venueChartSelect" onchange="updateCrowdChart()" style="background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-sm);color:var(--text-secondary);padding:4px 10px;font-size:12px;outline:none;" aria-label="Select venue for chart">
-              <option>AT&T Stadium</option>
+            <div class="card-title"><span aria-hidden="true">📈</span> Density Trend (Live)</div>
+            <label for="venueChartSelect" class="sr-only">Select venue for density chart</label>
+            <select id="venueChartSelect" onchange="updateCrowdChart()"
+                    style="background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-sm);color:var(--text-secondary);padding:4px 10px;font-size:12px;"
+                    aria-label="Select venue for density chart">
+              <option>AT&amp;T Stadium</option>
               <option>MetLife Stadium</option>
               <option>SoFi Stadium</option>
               <option>Arrowhead Stadium</option>
@@ -468,10 +498,13 @@
       <!-- Zone Status Grid -->
       <div class="card mb-4">
         <div class="card-header">
-          <div class="card-title">🏟️ AT&amp;T Stadium · Zone Status</div>
-          <button class="btn btn-secondary btn-sm" onclick="simulateCrowdUpdate()">🔄 Simulate Update</button>
+          <div class="card-title"><span aria-hidden="true">🏟️</span> AT&amp;T Stadium &middot; Zone Status</div>
+          <button class="btn btn-secondary btn-sm" onclick="simulateCrowdUpdate()"
+                  aria-label="Simulate a live crowd update to refresh zone status">
+            <span aria-hidden="true">🔄</span> Simulate Update
+          </button>
         </div>
-        <div class="zone-grid" id="zoneGrid"></div>
+        <div class="zone-grid" id="zoneGrid" role="list" aria-label="Stadium zone crowd status"></div>
       </div>
 
       <!-- DIM-ICE Framework -->
@@ -525,12 +558,22 @@
           <div class="card-title">🤖 AI Trip Planner</div>
           <span class="nav-badge live">LIVE</span>
         </div>
-        <p class="text-sm text-muted mb-4">Describe your journey — the AI will plan your best route to the stadium.</p>
+        <p class="text-sm text-muted mb-4" id="tripPlannerHint">Describe your journey — the AI will plan your best route to the stadium.</p>
         <div style="display:flex;gap:12px;margin-bottom:12px;">
-          <input type="text" id="tripInput" placeholder="e.g. 'I'm at LAX arriving at 3pm for the 7pm match at SoFi Stadium, what's my best option?'" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:13.5px;color:var(--text-primary);font-family:'Inter',sans-serif;outline:none;" aria-label="Enter your trip query" />
-          <button class="btn btn-teal" onclick="planTrip()" aria-label="Plan trip">Plan Trip →</button>
+          <label for="tripInput" class="sr-only">Describe your trip for AI planning</label>
+          <input type="text" id="tripInput"
+                 placeholder="e.g. 'I'm at LAX arriving at 3pm for the 7pm match at SoFi Stadium'"
+                 style="flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:13.5px;color:var(--text-primary);font-family:'Inter',sans-serif;"
+                 aria-label="Enter your trip query for AI planning"
+                 aria-describedby="tripPlannerHint"
+                 autocomplete="off"
+                 spellcheck="false"
+                 data-testid="trip-input" />
+          <button class="btn btn-teal" onclick="planTrip()"
+                  aria-label="Get AI trip plan"
+                  data-testid="trip-btn">Plan Trip &rarr;</button>
         </div>
-        <div id="tripResult" style="display:none;"></div>
+        <div id="tripResult" style="display:none;" aria-live="polite" aria-atomic="true" role="region" aria-label="Trip planning result"></div>
       </div>
 
       <!-- Travel tips -->
@@ -574,7 +617,7 @@
         </button>
       </div>
 
-      <div id="transportCards"></div>
+      <div id="transportCards" role="tabpanel"></div>
 
       <!-- Parking Overview -->
       <div class="card mt-4">
@@ -671,24 +714,25 @@
         <!-- Venue Accessibility Status -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🏟️ Venue Accessibility Status</div>
+            <div class="card-title"><span aria-hidden="true">🏟️</span> Venue Accessibility Status</div>
           </div>
-          <table class="data-table">
+          <table class="data-table" aria-label="Wheelchair, elevator and ADA parking availability per stadium">
+            <caption class="sr-only">FIFA 2026 venue accessibility features: wheelchair spaces, elevator count, and ADA parking location for 6 key stadiums.</caption>
             <thead>
               <tr>
-                <th>Stadium</th>
-                <th>Wheelchair</th>
-                <th>Elevator</th>
-                <th>ADA Park</th>
+                <th scope="col">Stadium</th>
+                <th scope="col">Wheelchair</th>
+                <th scope="col">Elevator</th>
+                <th scope="col">ADA Park</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>AT&T Stadium, Dallas</td><td>✅ 320 spaces</td><td>✅ 14 lifts</td><td>✅ Lot A</td></tr>
-              <tr><td>MetLife Stadium, NJ</td><td>✅ 280 spaces</td><td>✅ 18 lifts</td><td>✅ Lot P2</td></tr>
-              <tr><td>SoFi Stadium, LA</td><td>✅ 410 spaces</td><td>✅ 22 lifts</td><td>✅ Zone H</td></tr>
-              <tr><td>Arrowhead, KC</td><td>✅ 210 spaces</td><td>✅ 10 lifts</td><td>✅ Gate C</td></tr>
-              <tr><td>Estadio Azteca, MX</td><td>✅ 195 spaces</td><td>✅ 12 lifts</td><td>✅ North</td></tr>
-              <tr><td>BC Place, Vancouver</td><td>✅ 245 spaces</td><td>✅ 16 lifts</td><td>✅ Level 1</td></tr>
+              <tr><td>AT&amp;T Stadium, Dallas</td><td><span aria-hidden="true">✅</span> 320 spaces</td><td><span aria-hidden="true">✅</span> 14 lifts</td><td><span aria-hidden="true">✅</span> Lot A</td></tr>
+              <tr><td>MetLife Stadium, NJ</td><td><span aria-hidden="true">✅</span> 280 spaces</td><td><span aria-hidden="true">✅</span> 18 lifts</td><td><span aria-hidden="true">✅</span> Lot P2</td></tr>
+              <tr><td>SoFi Stadium, LA</td><td><span aria-hidden="true">✅</span> 410 spaces</td><td><span aria-hidden="true">✅</span> 22 lifts</td><td><span aria-hidden="true">✅</span> Zone H</td></tr>
+              <tr><td>Arrowhead, KC</td><td><span aria-hidden="true">✅</span> 210 spaces</td><td><span aria-hidden="true">✅</span> 10 lifts</td><td><span aria-hidden="true">✅</span> Gate C</td></tr>
+              <tr><td>Estadio Azteca, MX</td><td><span aria-hidden="true">✅</span> 195 spaces</td><td><span aria-hidden="true">✅</span> 12 lifts</td><td><span aria-hidden="true">✅</span> North</td></tr>
+              <tr><td>BC Place, Vancouver</td><td><span aria-hidden="true">✅</span> 245 spaces</td><td><span aria-hidden="true">✅</span> 16 lifts</td><td><span aria-hidden="true">✅</span> Level 1</td></tr>
             </tbody>
           </table>
         </div>
@@ -697,21 +741,22 @@
       <!-- Accessible Routes AI -->
       <div class="card mb-4">
         <div class="card-header">
-          <div class="card-title">🤖 AI Accessible Route Finder</div>
+          <div class="card-title"><span aria-hidden="true">🤖</span> AI Accessible Route Finder</div>
         </div>
         <div style="display:flex;gap:12px;margin-bottom:14px;">
+          <label for="accessRouteInput" class="sr-only">Ask about accessible routes, elevators, restrooms, or services</label>
           <input type="text" id="accessRouteInput"
                  placeholder="Ask about accessible routes, elevators, restrooms, or services..."
-                 style="flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:13.5px;color:var(--text-primary);font-family:'Inter',sans-serif;outline:none;"
+                 style="flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:13.5px;color:var(--text-primary);font-family:'Inter',sans-serif;"
                  aria-label="Ask about accessible routes"
                  autocomplete="off"
                  spellcheck="false"
                  data-testid="access-route-input" />
           <button class="btn btn-primary" onclick="findAccessibleRoute()"
                   aria-label="Find accessible route"
-                  data-testid="access-route-btn">Find Route →</button>
+                  data-testid="access-route-btn">Find Route &rarr;</button>
         </div>
-        <div id="accessRouteResult" style="display:none;"></div>
+        <div id="accessRouteResult" style="display:none;" aria-live="polite" aria-atomic="true" role="region" aria-label="Accessible route result"></div>
       </div>
 
       <!-- Quick Services -->
@@ -776,7 +821,7 @@
         <div class="lang-grid" id="langGrid"></div>
         <div class="mt-4 text-sm" style="color:var(--text-secondary);">
           ✅ Active language: <strong id="activeLangDisplay" class="text-gold">🇬🇧 English (English)</strong>
-          &nbsp;·&nbsp; Also available: <a href="https://immersivetranslate.com/en/translate/" target="_blank" rel="noopener noreferrer" style="color:var(--teal-400);text-decoration:none;">ImmersiveTranslate ↗</a>
+          &nbsp;·&nbsp; Powered by: <a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer" style="color:var(--teal-400);text-decoration:none;">Google Translate ↗</a>
         </div>
       </div>
 
@@ -823,7 +868,7 @@
           </div>
           <div class="access-feature">
             <div class="access-icon">📱</div>
-            <div class="access-content"><h4>ImmersiveTranslate Web App</h4><p>Translate any FIFA website, digital ticket, or FAQ page in real time using ImmersiveTranslate browser extension.</p></div>
+            <div class="access-content"><h4>Google Translate</h4><p>Translate any FIFA website, digital ticket, or FAQ page in real time using Google Translate.</p></div>
           </div>
           <div class="access-feature">
             <div class="access-icon">🤖</div>
@@ -847,37 +892,37 @@
         <p class="section-subtitle">AI-optimized energy, water, waste, and carbon management across all 16 host venues.</p>
       </div>
 
-      <div class="grid-4 mb-4">
-        <div class="stat-card" style="--gradient:linear-gradient(90deg,#39ff88,#00d4ff)">
-          <div class="stat-icon">⚡</div>
+      <div class="grid-4 mb-4" aria-label="Sustainability statistics" role="region">
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#39ff88,#00d4ff)" aria-label="Renewable Energy: 68 percent, powered by Solar and Wind">
+          <div class="stat-icon" aria-hidden="true">⚡</div>
           <div class="stat-value">68%</div>
           <div class="stat-label">Renewable Energy</div>
-          <div class="stat-delta up">↑ Solar + Wind</div>
+          <div class="stat-delta up" aria-label="Energy sources: Solar and Wind"><span aria-hidden="true">↑</span> Solar + Wind</div>
         </div>
-        <div class="stat-card" style="--gradient:linear-gradient(90deg,#00d4ff,#39ff88)">
-          <div class="stat-icon">💧</div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#00d4ff,#39ff88)" aria-label="Water Conservation: 87 percent, increase compared to 2022">
+          <div class="stat-icon" aria-hidden="true">💧</div>
           <div class="stat-value">87%</div>
           <div class="stat-label">Water Conservation</div>
-          <div class="stat-delta up">↑ vs 2022</div>
+          <div class="stat-delta up"><span aria-hidden="true">↑</span> vs 2022</div>
         </div>
-        <div class="stat-card" style="--gradient:linear-gradient(90deg,#39ff88,#d4af37)">
-          <div class="stat-icon">♻️</div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#39ff88,#d4af37)" aria-label="Waste Recycled: 74 percent, 26 percent landfill reduction">
+          <div class="stat-icon" aria-hidden="true">♻️</div>
           <div class="stat-value">74%</div>
           <div class="stat-label">Waste Recycled</div>
-          <div class="stat-delta up">↑ 26% landfill reduction</div>
+          <div class="stat-delta up"><span aria-hidden="true">↑</span> 26% landfill reduction</div>
         </div>
-        <div class="stat-card" style="--gradient:linear-gradient(90deg,#d4af37,#39ff88)">
-          <div class="stat-icon">🌍</div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#d4af37,#39ff88)" aria-label="Carbon comparison: minus 31 percent compared to Qatar 2022, optimized by AI logistics">
+          <div class="stat-icon" aria-hidden="true">🌍</div>
           <div class="stat-value">-31%</div>
           <div class="stat-label">Carbon vs Qatar</div>
-          <div class="stat-delta up">↑ AI-optimized logistics</div>
+          <div class="stat-delta up"><span aria-hidden="true">↑</span> AI-optimized logistics</div>
         </div>
       </div>
 
       <div class="grid-2 mb-4">
         <div class="card">
           <div class="card-header"><div class="card-title">⚡ Energy by Venue (MWh Today)</div></div>
-          <canvas id="energyChart" height="200" aria-label="Energy consumption by venue"></canvas>
+          <canvas id="energyChart" height="200" role="img" aria-label="Energy by venue chart showing live consumption metrics per stadium"></canvas>
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title">🌿 Sustainability Goals Progress</div></div>
@@ -996,7 +1041,8 @@
   #gt_element .goog-te-gadget { display:none; }
 </style>
 
-<!-- Scripts -->
+<!-- Scripts: utils must load before app.js -->
+<script src="utils.js"></script>
 <script src="app.js"></script>
 <script src="crowd.js"></script>
 <script src="navigation.js"></script>

@@ -5,8 +5,8 @@
 
 'use strict';
 
-// Constants are defined in app.js (DENSITY_WARN, DENSITY_CRITICAL, FLOW_MIN)
-// and shared across all modules via the global scope.
+// Crowd safety constants are defined in utils.js
+// and shared through the current global-script architecture.
 
 // ─── Crowd Data ─────────────────────────────
 const VENUES_ZONES = [
