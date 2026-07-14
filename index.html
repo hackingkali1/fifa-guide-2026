@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- S4: Content Security Policy -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://translate.google.com https://translate.googleapis.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://maps.fifa.com; img-src 'self' data: https:; connect-src https://integrate.api.nvidia.com https://translate.googleapis.com;" />
+  <meta name="description" content="FIFA World Cup 2026 GenAI-powered stadium operations and fan experience hub. Real-time crowd management, navigation, transport planning, multilingual assistance, and AI decision support." />
+  <meta property="og:title" content="FIFA 2026 StadiumIQ — GenAI Operations Hub" />
+  <meta property="og:description" content="AI-powered fan and operations experience platform for FIFA World Cup 2026 across USA, Mexico &amp; Canada." />
+  <title>FIFA 2026 StadiumIQ — GenAI Operations Hub</title>
+  <!-- E6: Preconnect to external domains for faster loading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://translate.google.com" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Translate Element (full-page translation) -->
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'es,fr,pt,ar,zh-CN,de,ja,hi,ko,it,nl,ru,tr,pl,sv',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false,
+        multilanguagePage: true
+      }, 'gt_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <!-- S1: API config loaded before app.js (keep config.js in .gitignore) -->
+  <script src="config.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<!-- A1: Skip-to-content link for keyboard/screen-reader users -->
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<!-- Animated Background -->
+<div class="bg-canvas"></div>
+<canvas class="particles-canvas" id="particlesCanvas"></canvas>
+<div class="mesh-blob blob-1"></div>
+<div class="mesh-blob blob-2"></div>
+<div class="mesh-blob blob-3"></div>
+<div class="grid-overlay"></div>
+
+<!-- Mobile sidebar toggle -->
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation" data-testid="sidebar-toggle">☰</button>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ─── App Shell ──────────────────────────── -->
+<div class="app-shell">
+
+  <!-- ─── Sidebar ──────────────────────────── -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-logo">
+      <div class="logo-badge">
+        <!-- E2: fetchpriority=high for above-fold critical asset -->
+        <img src="fifa-logo.png"
+             alt="FIFA World Cup 2026 Guide Logo"
+             class="sidebar-logo-img"
+             fetchpriority="high"
+             decoding="async" />
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Module navigation">
+      <!-- A9: role=presentation on decorative dividers -->
+      <div class="nav-section-label" role="presentation">Overview</div>
+      <a class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard')" href="#dashboard" aria-current="page" data-testid="nav-dashboard">
+        <span class="nav-icon" aria-hidden="true">🏙️</span>
+        <span class="nav-label">Dashboard</span>
+        <span class="nav-badge live">LIVE</span>
+      </a>
+
+      <div class="nav-section-label" role="presentation">Fan Services</div>
+      <a class="nav-item" id="nav-navigation" onclick="navigate('navigation')" href="#navigation" data-testid="nav-navigation">
+        <span class="nav-icon" aria-hidden="true">🗺️</span>
+        <span class="nav-label">Navigation</span>
+      </a>
+      <a class="nav-item" id="nav-transport" onclick="navigate('transport')" href="#transport" data-testid="nav-transport">
+        <span class="nav-icon" aria-hidden="true">🚌</span>
+        <span class="nav-label">Transportation</span>
+      </a>
+      <a class="nav-item" id="nav-accessibility" onclick="navigate('accessibility')" href="#accessibility" data-testid="nav-accessibility">
+        <span class="nav-icon" aria-hidden="true">♿</span>
+        <span class="nav-label">Accessibility</span>
+      </a>
+      <a class="nav-item" id="nav-multilingual" onclick="navigate('multilingual')" href="#multilingual" data-testid="nav-multilingual">
+        <span class="nav-icon" aria-hidden="true">🌐</span>
+        <span class="nav-label">Multilingual</span>
+      </a>
+
+      <div class="nav-section-label" role="presentation">Operations</div>
+      <a class="nav-item" id="nav-crowd" onclick="navigate('crowd')" href="#crowd" data-testid="nav-crowd">
+        <span class="nav-icon" aria-hidden="true">👥</span>
+        <span class="nav-label">Crowd Management</span>
+        <span class="nav-badge" id="crowdAlertBadge" style="display:none" aria-live="assertive">!</span>
+      </a>
+      <a class="nav-item" id="nav-sustainability" onclick="navigate('sustainability')" href="#sustainability" data-testid="nav-sustainability">
+        <span class="nav-icon" aria-hidden="true">🌱</span>
+        <span class="nav-label">Sustainability</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <!-- A3: Explicit <label> for the language select -->
+      <div class="language-selector">
+        <label for="langSelect" class="sr-only">Choose interface language</label>
+        <span aria-hidden="true">🌐</span>
+        <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Choose interface language" data-testid="lang-select">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="pt">Português</option>
+          <option value="ar">العربية</option>
+          <option value="zh">中文</option>
+          <option value="de">Deutsch</option>
+          <option value="ja">日本語</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ko">한국어</option>
+        </select>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── Main Content ──────────────────────── -->
+  <main class="main-content" id="mainContent" role="main">
+
+    <!-- Header -->
+    <header class="header" role="banner">
+      <div class="header-left">
+        <div>
+          <div class="header-title" id="headerTitle">Operations Dashboard</div>
+          <div class="header-breadcrumb" id="headerBreadcrumb">FIFA World Cup 2026 &middot; <span style="color:var(--gold-400)" aria-live="polite">Loading...</span></div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--green-400);">
+          <div class="live-dot" aria-hidden="true"></div>
+          <span>Live Operations</span>
+        </div>
+        <button class="header-btn" id="notifBtn"
+                onclick="showToast('📢','Match Alert','Morocco vs Portugal kicks off in 45 minutes at AT&amp;T Stadium!','warn')"
+                aria-label="View notifications"
+                data-testid="notif-btn">
+          <span aria-hidden="true">🔔</span> Alerts
+        </button>
+        <button class="header-btn primary" onclick="toggleChat()" id="chatToggleBtn"
+                aria-label="Open AI Assistant"
+                aria-expanded="false"
+                aria-controls="chatPanel"
+                data-testid="chat-toggle-btn">
+          <span aria-hidden="true">🤖</span> AI Assistant
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════
+         SECTION: DASHBOARD
+    ══════════════════════════════════════════ -->
+    <section class="page-section active" id="section-dashboard" aria-labelledby="dashboardTitle">
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <!-- E1: lazy-load + async decode for large hero image -->
+        <img src="hero.png"
+             alt="FIFA World Cup 2026 StadiumIQ Operations Hub"
+             loading="lazy"
+             decoding="async" />
+        <div class="hero-banner-overlay" aria-hidden="true"></div>
+        <div class="hero-banner-content">
+          <div class="hero-tag">
+            <div class="live-dot"></div>
+            🏆 Tournament in Progress · Day 34
+          </div>
+          <h2 class="hero-h1" id="dashboardTitle">
+            FIFA World Cup 2026<br/>
+            <em>GenAI Operations Hub</em>
+          </h2>
+          <p class="hero-sub">AI-powered platform serving fans, organizers, volunteers &amp; venue staff across 16 host cities in USA, Mexico &amp; Canada.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="navigate('crowd')" data-testid="hero-btn-crowd">
+              <span aria-hidden="true">👥</span> Live Crowd Feed
+            </button>
+            <button class="btn btn-secondary" onclick="navigate('navigation')" data-testid="hero-btn-nav">
+              <span aria-hidden="true">🗺️</span> Venue Navigation
+            </button>
+            <button class="btn btn-teal" onclick="toggleChat()" data-testid="hero-btn-ai">
+              <span aria-hidden="true">🤖</span> Ask AI Assistant
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Stats -->
+      <div class="grid-4 mb-4" id="statsGrid">
+        <div class="stat-card" style="--gradient: linear-gradient(90deg,#d4af37,#22e8ff)">
+          <div class="stat-icon">🏟️</div>
+          <div class="stat-value" id="statMatches">16</div>
+          <div class="stat-label">Host Cities</div>
+          <div class="stat-delta up">↑ USA · Mexico · Canada</div>
+        </div>
+        <div class="stat-card" style="--gradient: linear-gradient(90deg,#00d4ff,#39ff88)">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="statFans">4.2M</div>
+          <div class="stat-label">Fans Attended</div>
+          <div class="stat-delta up">↑ 12% vs target</div>
+        </div>
+        <div class="stat-card" style="--gradient: linear-gradient(90deg,#39ff88,#d4af37)">
+          <div class="stat-icon">⚽</div>
+          <div class="stat-value" id="statGoals">142</div>
+          <div class="stat-label">Goals Scored</div>
+          <div class="stat-delta up">↑ 3.9 avg/match</div>
+        </div>
+        <div class="stat-card" style="--gradient: linear-gradient(90deg,#ff3366,#ffa940)">
+          <div class="stat-icon">🤖</div>
+          <div class="stat-value">98.7%</div>
+          <div class="stat-label">AI Uptime</div>
+          <div class="stat-delta up">↑ All systems nominal</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <!-- Today's Matches -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚽ Today's Matches · July 14</div>
+            <div class="live-badge">LIVE</div>
+          </div>
+
+          <div class="match-card live-match">
+            <div class="match-time">
+              <div class="match-time-value">LIVE</div>
+              <div class="match-time-date">74'</div>
+            </div>
+            <div class="match-divider"></div>
+            <div class="match-teams">
+              <div class="match-team-row"><span class="team-flag">🇲🇦</span> Morocco</div>
+              <div class="match-vs">vs</div>
+              <div class="match-team-row"><span class="team-flag">🇵🇹</span> Portugal</div>
+              <div class="match-venue">📍 AT&amp;T Stadium, Dallas TX</div>
+            </div>
+            <div class="match-score-badge">1 – 2</div>
+            <div class="live-badge">LIVE</div>
+          </div>
+
+          <div class="match-card">
+            <div class="match-time">
+              <div class="match-time-value">20:00</div>
+              <div class="match-time-date">14 Jul</div>
+            </div>
+            <div class="match-divider"></div>
+            <div class="match-teams">
+              <div class="match-team-row"><span class="team-flag">🇧🇷</span> Brazil</div>
+              <div class="match-vs">vs</div>
+              <div class="match-team-row"><span class="team-flag">🇦🇷</span> Argentina</div>
+              <div class="match-venue">📍 MetLife Stadium, New York NJ</div>
+            </div>
+            <div class="match-score-badge">– v –</div>
+          </div>
+
+          <div class="match-card">
+            <div class="match-time">
+              <div class="match-time-value">23:00</div>
+              <div class="match-time-date">14 Jul</div>
+            </div>
+            <div class="match-divider"></div>
+            <div class="match-teams">
+              <div class="match-team-row"><span class="team-flag">🇫🇷</span> France</div>
+              <div class="match-vs">vs</div>
+              <div class="match-team-row"><span class="team-flag">🇩🇪</span> Germany</div>
+              <div class="match-venue">📍 SoFi Stadium, Los Angeles CA</div>
+            </div>
+            <div class="match-score-badge">– v –</div>
+          </div>
+        </div>
+
+        <!-- AI Briefing & Countdown -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Next match countdown -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⏱️ Brazil vs Argentina Kickoff</div>
+            </div>
+            <div class="countdown-wrap" id="countdownWrap">
+              <div class="countdown-unit"><div class="countdown-val" id="cd-h">--</div><div class="countdown-lbl">Hours</div></div>
+              <div class="countdown-unit"><div class="countdown-val" id="cd-m">--</div><div class="countdown-lbl">Mins</div></div>
+              <div class="countdown-unit"><div class="countdown-val" id="cd-s">--</div><div class="countdown-lbl">Secs</div></div>
+            </div>
+            <div class="mt-4 text-sm text-muted">MetLife Stadium · New York · 20:00 local time</div>
+          </div>
+
+          <!-- AI Ops Briefing -->
+          <div class="card" style="flex:1">
+            <div class="card-header">
+              <div class="card-title">🤖 AI Operations Briefing</div>
+              <span class="text-xs text-teal">Updated 2 min ago</span>
+            </div>
+            <div id="opsBriefing" style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;">
+              <span class="text-gold font-bold">⚡ Priority Alert:</span> Gate C at AT&T Stadium approaching crowd density threshold (4.1 p/m²). Redirecting fans via east corridor. Morocco vs Portugal at 74' — crowd flow nominal.<br/><br/>
+              <span class="text-teal font-bold">🚌 Transport:</span> TRE Commuter Rail operating at 94% capacity. Shuttle Wave 3 deployed to Lot B. Estimated 18-min wait at CentrePort.<br/><br/>
+              <span class="text-green font-bold">♻️ Sustainability:</span> Solar array at SoFi Stadium generating 2.4 MWh today. Water conservation at 87% efficiency.
+            </div>
+            <button class="btn btn-secondary btn-sm mt-4" onclick="refreshBriefing()">🔄 Refresh Briefing</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Module Access -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🚀 Quick Access — All Modules</div>
+        </div>
+        <div class="grid-4">
+          <button class="access-feature" onclick="navigate('navigation')" style="border:1px solid rgba(0,212,255,0.2);cursor:pointer;text-align:left;">
+            <div class="access-icon">🗺️</div>
+            <div class="access-content"><h4>Navigation</h4><p>FIFA Maps &amp; Venue Finder</p></div>
+          </button>
+          <button class="access-feature" onclick="navigate('crowd')" style="border:1px solid rgba(255,51,102,0.2);cursor:pointer;text-align:left;">
+            <div class="access-icon">👥</div>
+            <div class="access-content"><h4>Crowd Mgmt</h4><p>Live density &amp; DIM-ICE alerts</p></div>
+          </button>
+          <button class="access-feature" onclick="navigate('transport')" style="border:1px solid rgba(57,255,136,0.2);cursor:pointer;text-align:left;">
+            <div class="access-icon">🚌</div>
+            <div class="access-content"><h4>Transport</h4><p>Shuttles, rail &amp; routes</p></div>
+          </button>
+          <button class="access-feature" onclick="navigate('accessibility')" style="border:1px solid rgba(212,175,55,0.2);cursor:pointer;text-align:left;">
+            <div class="access-icon">♿</div>
+            <div class="access-content"><h4>Accessibility</h4><p>Inclusive venue access</p></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SECTION: NAVIGATION
+    ══════════════════════════════════════════ -->
+    <section class="page-section" id="section-navigation" aria-labelledby="navTitle">
+      <div class="section-header">
+        <div class="section-eyebrow">Powered by FIFA Maps</div>
+        <h2 class="section-title" id="navTitle">🗺️ Venue <span>Navigation</span></h2>
+        <p class="section-subtitle">Interactive stadium maps, venue finder, and AI-powered navigation assistance for all 16 host cities.</p>
+      </div>
+
+      <!-- AI Search Bar -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <div class="card-title">🤖 AI Venue Finder</div>
+          <span class="text-xs text-muted">Ask in any language</span>
+        </div>
+        <div style="display:flex;gap:12px;">
+          <input type="text" id="venueSearchInput" class="chat-input" style="flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:14px;color:var(--text-primary);" placeholder="e.g. 'Find the nearest accessible entrance at MetLife Stadium' or '¿Cómo llego al estadio?'" aria-label="Search for venue information" />
+          <button class="btn btn-teal" onclick="searchVenue()" id="venueSearchBtn" aria-label="Search venues">
+            🔍 Search
+          </button>
+        </div>
+        <div id="venueSearchResult" style="margin-top:14px;display:none;"></div>
+      </div>
+
+      <!-- FIFA Maps Embed -->
+      <div class="card mb-4" style="padding:0;">
+        <div class="card-header" style="padding:20px 20px 0;">
+          <div class="card-title">🗺️ FIFA Official Maps</div>
+          <a href="https://maps.fifa.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Full Map ↗</a>
+        </div>
+        <div class="map-container" style="margin-top:16px;">
+          <!-- S3: sandbox restricts iframe capabilities to minimum required -->
+          <iframe
+            id="fifaMapsIframe"
+            src="https://maps.fifa.com/"
+            title="FIFA World Cup 2026 Official Maps"
+            loading="lazy"
+            sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+            allowfullscreen
+            aria-label="FIFA World Cup 2026 official interactive map"
+            data-testid="fifa-maps-iframe">
+          </iframe>
+        </div>
+      </div>
+
+      <!-- Host Cities Grid -->
+      <div class="section-header">
+        <div class="card-title" style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:700;">🏙️ All 16 Host Cities</div>
+      </div>
+      <div class="grid-auto" id="citiesGrid"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SECTION: CROWD MANAGEMENT
+    ══════════════════════════════════════════ -->
+    <section class="page-section" id="section-crowd" aria-labelledby="crowdTitle">
+      <div class="section-header">
+        <div class="section-eyebrow">AI-Powered Safety Intelligence</div>
+        <h2 class="section-title" id="crowdTitle">👥 Crowd <span>Management</span></h2>
+        <p class="section-subtitle">Real-time density monitoring, DIM-ICE framework, and AI-driven threshold alerts for all active venues.</p>
+      </div>
+
+      <!-- Alert banners -->
+      <div id="crowdAlerts"></div>
+
+      <!-- Live stats row -->
+      <div class="grid-4 mb-4">
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#ff3366,#ffa940)">
+          <div class="stat-icon">🔴</div>
+          <div class="stat-value" id="crowdDangerCount">1</div>
+          <div class="stat-label">Critical Zones</div>
+          <div class="stat-delta down">⚠ Requires action</div>
+        </div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#ffa940,#f5c842)">
+          <div class="stat-icon">🟡</div>
+          <div class="stat-value" id="crowdWarnCount">3</div>
+          <div class="stat-label">Warning Zones</div>
+          <div class="stat-delta warn">↑ Monitor closely</div>
+        </div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#39ff88,#00d4ff)">
+          <div class="stat-icon">🟢</div>
+          <div class="stat-value" id="crowdSafeCount">14</div>
+          <div class="stat-label">Safe Zones</div>
+          <div class="stat-delta up">✓ Normal flow</div>
+        </div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#d4af37,#22e8ff)">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="avgDensityVal">2.8</div>
+          <div class="stat-label">Avg. Density (p/m²)</div>
+          <div class="stat-delta up">↓ Below threshold</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <!-- Density Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 Density Trend (Live)</div>
+            <select id="venueChartSelect" onchange="updateCrowdChart()" style="background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-sm);color:var(--text-secondary);padding:4px 10px;font-size:12px;outline:none;" aria-label="Select venue for chart">
+              <option>AT&T Stadium</option>
+              <option>MetLife Stadium</option>
+              <option>SoFi Stadium</option>
+              <option>Arrowhead Stadium</option>
+            </select>
+          </div>
+          <div class="chart-wrap">
+            <!-- A6: role=img + descriptive aria-label on all canvases -->
+            <canvas id="densityChart" height="200"
+                    role="img"
+                    aria-label="Crowd density trend chart showing Gate C approaching threshold"
+                    data-testid="density-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Flow Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔄 Entry Flow Rate</div>
+            <span class="text-xs text-muted">Pax/min per gate · Live</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="flowChart" height="200"
+                    role="img"
+                    aria-label="Entry flow rate chart showing passengers per minute per gate"
+                    data-testid="flow-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone Status Grid -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <div class="card-title">🏟️ AT&amp;T Stadium · Zone Status</div>
+          <button class="btn btn-secondary btn-sm" onclick="simulateCrowdUpdate()">🔄 Simulate Update</button>
+        </div>
+        <div class="zone-grid" id="zoneGrid"></div>
+      </div>
+
+      <!-- DIM-ICE Framework -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 DIM-ICE Framework Status</div>
+          <span class="text-xs text-teal">FIFA 2026 Standard</span>
+        </div>
+        <div class="dim-ice-grid">
+          <div class="dim-ice-card design">
+            <h4>🏗️ Design</h4>
+            <p>Venue capacity modeled at 4.5 p/m² max. East egress corridors widened by 2.4m for improved flow. Shade structures installed at all external queuing areas.</p>
+          </div>
+          <div class="dim-ice-card info">
+            <h4>ℹ️ Information</h4>
+            <p>Multilingual digital signage at all choke points. Real-time crowd updates pushed to FIFA App. Ground stewards equipped with live dashboard tablets.</p>
+          </div>
+          <div class="dim-ice-card mgmt">
+            <h4>⚙️ Management</h4>
+            <p>Unified command center integrating federal, state, and city agencies. AI triggers automatic escalation at density &gt;4.5 p/m² without manual approval needed.</p>
+          </div>
+          <div class="dim-ice-card ingress">
+            <h4>🚪 Ingress</h4>
+            <p>Gate opening 3 hours pre-match. Fast-track lanes for accessibility ticket holders. Biometric credential checks deployed at 8 of 16 venues.</p>
+          </div>
+          <div class="dim-ice-card circ">
+            <h4>🔁 Circulation</h4>
+            <p>Dynamic route guidance via 340 LED panels. AI crowd flow prediction 45 minutes ahead. Photo-stop zones designated to prevent spontaneous bottlenecks.</p>
+          </div>
+          <div class="dim-ice-card egress">
+            <h4>🚶 Egress</h4>
+            <p>Staggered exit plan by section. Shuttle priority for mobility-impaired fans. Transport hubs activated 15 min before final whistle to pre-position vehicles.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SECTION: TRANSPORT
+    ══════════════════════════════════════════ -->
+    <section class="page-section" id="section-transport" aria-labelledby="transportTitle">
+      <div class="section-header">
+        <div class="section-eyebrow">6 Million Visitors · 16 Cities</div>
+        <h2 class="section-title" id="transportTitle">🚌 Transportation <span>Network</span></h2>
+        <p class="section-subtitle">Comprehensive transit planning, shuttle services, parking, and real-time route guidance across all FIFA 2026 host cities.</p>
+      </div>
+
+      <!-- AI Trip Planner -->
+      <div class="card mb-4" style="background:linear-gradient(135deg,rgba(0,212,255,0.08),rgba(57,255,136,0.05));border-color:rgba(0,212,255,0.25);">
+        <div class="card-header">
+          <div class="card-title">🤖 AI Trip Planner</div>
+          <span class="nav-badge live">LIVE</span>
+        </div>
+        <p class="text-sm text-muted mb-4">Describe your journey — the AI will plan your best route to the stadium.</p>
+        <div style="display:flex;gap:12px;margin-bottom:12px;">
+          <input type="text" id="tripInput" placeholder="e.g. 'I'm at LAX arriving at 3pm for the 7pm match at SoFi Stadium, what's my best option?'" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:13.5px;color:var(--text-primary);font-family:'Inter',sans-serif;outline:none;" aria-label="Enter your trip query" />
+          <button class="btn btn-teal" onclick="planTrip()" aria-label="Plan trip">Plan Trip →</button>
+        </div>
+        <div id="tripResult" style="display:none;"></div>
+      </div>
+
+      <!-- Travel tips -->
+      <div class="grid-3 mb-4">
+        <div class="alert-banner info">
+          <div class="alert-icon">⏰</div>
+          <div class="alert-body"><h4>Arrive Early</h4><p>Plan to arrive 2–3 hours before kickoff. Public transit is strongly recommended over driving.</p></div>
+        </div>
+        <div class="alert-banner success">
+          <div class="alert-icon">📱</div>
+          <div class="alert-body"><h4>Use FIFA App</h4><p>The FIFA App provides real-time shuttle schedules, transit updates, and wayfinding to your seat.</p></div>
+        </div>
+        <div class="alert-banner warn">
+          <div class="alert-icon">🎫</div>
+          <div class="alert-body"><h4>Multi-Day Passes</h4><p>Regional transit passes offer cost-effective travel between fan zones, stadiums, and attractions.</p></div>
+        </div>
+      </div>
+
+      <!-- City Transport Tabs -->
+      <div class="tabs" role="tablist" aria-label="Host country selection">
+        <button class="tab-btn active" id="tab-usa"
+                onclick="switchTransportTab('usa')"
+                role="tab" aria-selected="true"
+                aria-controls="transport-wrap-usa"
+                data-testid="tab-usa">
+          <span aria-hidden="true">🇺🇸</span> USA
+        </button>
+        <button class="tab-btn" id="tab-mexico"
+                onclick="switchTransportTab('mexico')"
+                role="tab" aria-selected="false"
+                aria-controls="transport-wrap-mexico"
+                data-testid="tab-mexico">
+          <span aria-hidden="true">🇲🇽</span> Mexico
+        </button>
+        <button class="tab-btn" id="tab-canada"
+                onclick="switchTransportTab('canada')"
+                role="tab" aria-selected="false"
+                aria-controls="transport-wrap-canada"
+                data-testid="tab-canada">
+          <span aria-hidden="true">🇨🇦</span> Canada
+        </button>
+      </div>
+
+      <div id="transportCards"></div>
+
+      <!-- Parking Overview -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <div class="card-title">🅿️ Parking &amp; Accessibility</div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <div class="text-sm font-bold mb-2 text-gold">Standard Parking</div>
+            <div class="progress-wrap"><div class="progress-meta"><span>AT&T Stadium</span><span>72%</span></div><div class="progress-bar"><div class="progress-fill" style="width:72%;background:linear-gradient(90deg,var(--gold-500),var(--amber-400))"></div></div></div>
+            <div class="progress-wrap"><div class="progress-meta"><span>MetLife Stadium</span><span>58%</span></div><div class="progress-bar"><div class="progress-fill" style="width:58%;background:linear-gradient(90deg,var(--gold-500),var(--amber-400))"></div></div></div>
+            <div class="progress-wrap"><div class="progress-meta"><span>SoFi Stadium</span><span>81%</span></div><div class="progress-bar"><div class="progress-fill" style="width:81%;background:linear-gradient(90deg,var(--red-400),var(--amber-400))"></div></div></div>
+          </div>
+          <div>
+            <div class="text-sm font-bold mb-2 text-teal">Accessible Parking (ADA)</div>
+            <div class="progress-wrap"><div class="progress-meta"><span>AT&T Stadium</span><span>34%</span></div><div class="progress-bar"><div class="progress-fill" style="width:34%;background:linear-gradient(90deg,var(--teal-500),var(--green-400))"></div></div></div>
+            <div class="progress-wrap"><div class="progress-meta"><span>MetLife Stadium</span><span>18%</span></div><div class="progress-bar"><div class="progress-fill" style="width:18%;background:linear-gradient(90deg,var(--teal-500),var(--green-400))"></div></div></div>
+            <div class="progress-wrap"><div class="progress-meta"><span>SoFi Stadium</span><span>45%</span></div><div class="progress-bar"><div class="progress-fill" style="width:45%;background:linear-gradient(90deg,var(--teal-500),var(--green-400))"></div></div></div>
+          </div>
+          <div>
+            <div class="text-sm font-bold mb-2 text-green">Real-Time Status</div>
+            <div class="access-feature" style="padding:12px;margin-bottom:8px;">
+              <div class="access-icon" style="font-size:18px;width:30px;">🟢</div>
+              <div class="access-content"><h4 style="font-size:13px;">Shuttle Wave 3 Active</h4><p>Lot B → Gate A · 8 min wait</p></div>
+            </div>
+            <div class="access-feature" style="padding:12px;margin-bottom:8px;">
+              <div class="access-icon" style="font-size:18px;width:30px;">🟡</div>
+              <div class="access-content"><h4 style="font-size:13px;">TRE Rail — Minor Delays</h4><p>+4 min CentrePort arrival</p></div>
+            </div>
+            <div class="access-feature" style="padding:12px;">
+              <div class="access-icon" style="font-size:18px;width:30px;">🟢</div>
+              <div class="access-content"><h4 style="font-size:13px;">Accessible Transport Ready</h4><p>RideKC Freedom On-Demand active</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SECTION: ACCESSIBILITY
+    ══════════════════════════════════════════ -->
+    <section class="page-section" id="section-accessibility" aria-labelledby="accessibilityTitle">
+      <div class="section-header">
+        <div class="section-eyebrow">Inclusive FIFA 2026</div>
+        <h2 class="section-title" id="accessibilityTitle">♿ Accessibility <span>Services</span></h2>
+        <p class="section-subtitle">Dedicated accessible seating, companion tickets, accessible transport, and AI-guided venue navigation for fans with disabilities.</p>
+      </div>
+
+      <!-- Key info alert -->
+      <div class="alert-banner info mb-4">
+        <div class="alert-icon">♿</div>
+        <div class="alert-body">
+          <h4>Accessibility Ticket Limit: Max 4 Tickets per Household</h4>
+          <p>Each household may purchase up to 4 tickets total (any combination of accessibility + companion tickets). Tickets are <strong>not complimentary</strong> — please only purchase if required, as availability is limited by stadium configuration.</p>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <!-- Ticket Types -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎫 Accessibility Ticket Types</div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">🪑</div>
+            <div class="access-content">
+              <h4>Designated Accessible Seating</h4>
+              <p>Reserved sections with wheelchair spaces and sightline-optimized positioning. Available in all 16 host stadiums.</p>
+            </div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">🚪</div>
+            <div class="access-content">
+              <h4>Easy-Access Location Tickets</h4>
+              <p>Seats near entrances, amenities, and exits for fans with limited mobility. Not restricted to wheelchair zones.</p>
+            </div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">🤝</div>
+            <div class="access-content">
+              <h4>Companion Tickets</h4>
+              <p>For personal assistants or companions. Select "Accessibility Ticket Companion" in the FIFA Ticketing contact form. Up to 3 companion tickets per household total.</p>
+            </div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">🏟️</div>
+            <div class="access-content">
+              <h4>Stadium Ticket Office Support</h4>
+              <p>Ticket Office staff and Ticket Resolution Points at each venue. Submit queries via FIFA Ticketing contact form as early as possible.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Venue Accessibility Status -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏟️ Venue Accessibility Status</div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Stadium</th>
+                <th>Wheelchair</th>
+                <th>Elevator</th>
+                <th>ADA Park</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>AT&T Stadium, Dallas</td><td>✅ 320 spaces</td><td>✅ 14 lifts</td><td>✅ Lot A</td></tr>
+              <tr><td>MetLife Stadium, NJ</td><td>✅ 280 spaces</td><td>✅ 18 lifts</td><td>✅ Lot P2</td></tr>
+              <tr><td>SoFi Stadium, LA</td><td>✅ 410 spaces</td><td>✅ 22 lifts</td><td>✅ Zone H</td></tr>
+              <tr><td>Arrowhead, KC</td><td>✅ 210 spaces</td><td>✅ 10 lifts</td><td>✅ Gate C</td></tr>
+              <tr><td>Estadio Azteca, MX</td><td>✅ 195 spaces</td><td>✅ 12 lifts</td><td>✅ North</td></tr>
+              <tr><td>BC Place, Vancouver</td><td>✅ 245 spaces</td><td>✅ 16 lifts</td><td>✅ Level 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Accessible Routes AI -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <div class="card-title">🤖 AI Accessible Route Finder</div>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:14px;">
+          <input type="text" id="accessRouteInput"
+                 placeholder="Ask about accessible routes, elevators, restrooms, or services..."
+                 style="flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 16px;font-size:13.5px;color:var(--text-primary);font-family:'Inter',sans-serif;outline:none;"
+                 aria-label="Ask about accessible routes"
+                 autocomplete="off"
+                 spellcheck="false"
+                 data-testid="access-route-input" />
+          <button class="btn btn-primary" onclick="findAccessibleRoute()"
+                  aria-label="Find accessible route"
+                  data-testid="access-route-btn">Find Route →</button>
+        </div>
+        <div id="accessRouteResult" style="display:none;"></div>
+      </div>
+
+      <!-- Quick Services -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ Quick Accessibility Services</div>
+        </div>
+        <div class="grid-4">
+          <div class="transport-card">
+            <div class="transport-type">
+              <div class="transport-icon access">♿</div>
+              <div class="transport-name">Wheelchair Assistance</div>
+            </div>
+            <p class="transport-detail">Request at any blue "Accessibility" kiosk or call the venue accessibility hotline. Available from 3 hours before kickoff.</p>
+            <div class="transport-status running">🟢 Available Now</div>
+          </div>
+          <div class="transport-card">
+            <div class="transport-type">
+              <div class="transport-icon" style="background:rgba(0,212,255,0.15);">🦮</div>
+              <div class="transport-name">Guide Dog Relief Areas</div>
+            </div>
+            <p class="transport-detail">Designated relief and resting areas for service animals near all accessible entrances. Water and shade provided.</p>
+            <div class="transport-status running">🟢 All Venues</div>
+          </div>
+          <div class="transport-card">
+            <div class="transport-type">
+              <div class="transport-icon" style="background:rgba(212,175,55,0.15);">👂</div>
+              <div class="transport-name">Hearing Loop Systems</div>
+            </div>
+            <p class="transport-detail">Audio induction loops installed at all information points, ticket offices, and accessible seating zones for fans with hearing aids.</p>
+            <div class="transport-status running">🟢 Active</div>
+          </div>
+          <div class="transport-card">
+            <div class="transport-type">
+              <div class="transport-icon" style="background:rgba(57,255,136,0.15);">🚐</div>
+              <div class="transport-name">Accessible Shuttle</div>
+            </div>
+            <p class="transport-detail">Dedicated low-floor shuttles with ramps. Priority boarding for wheelchair users. Pre-book via FIFA App or call 1-800-FIFA-ADA.</p>
+            <div class="transport-status running">🟢 Running</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SECTION: MULTILINGUAL
+    ══════════════════════════════════════════ -->
+    <section class="page-section" id="section-multilingual" aria-labelledby="multilingualTitle">
+      <div class="section-header">
+        <div class="section-eyebrow">Powered by Google Translate + GenAI</div>
+        <h2 class="section-title" id="multilingualTitle">🌐 Multilingual <span>Assistance</span></h2>
+        <p class="section-subtitle">Real-time full-page translation for 32 nations and millions of international fans. Select a language below to instantly translate every word on this page — navigation, crowd alerts, transport, accessibility info, and more.</p>
+      </div>
+
+      <!-- Active language selector -->
+      <div class="card mb-4" style="background:linear-gradient(135deg,rgba(212,175,55,0.07),rgba(0,212,255,0.05));border-color:rgba(212,175,55,0.25);">
+        <div class="card-header">
+          <div class="card-title">🌍 Translate Entire Page</div>
+          <span class="text-xs text-muted">Powered by Google Translate</span>
+        </div>
+        <p class="text-sm text-muted mb-4">Click any language below to instantly translate <strong style="color:var(--gold-400)">every section of this app</strong> — Dashboard, Navigation, Crowd Alerts, Transport, Accessibility, and all AI responses. Select <strong style="color:var(--teal-400)">English</strong> to restore the original language.</p>
+        <div class="lang-grid" id="langGrid"></div>
+        <div class="mt-4 text-sm" style="color:var(--text-secondary);">
+          ✅ Active language: <strong id="activeLangDisplay" class="text-gold">🇬🇧 English (English)</strong>
+          &nbsp;·&nbsp; Also available: <a href="https://immersivetranslate.com/en/translate/" target="_blank" rel="noopener noreferrer" style="color:var(--teal-400);text-decoration:none;">ImmersiveTranslate ↗</a>
+        </div>
+      </div>
+
+      <!-- Multilingual AI Chat Demo -->
+      <div class="grid-2 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🤖 Multilingual AI Phrases</div>
+            <span class="text-xs text-muted">Common stadium queries</span>
+          </div>
+          <div id="phrasesGrid" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Language Coverage</div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="langChart" height="220"
+                    role="img"
+                    aria-label="Language coverage chart showing fan distribution by language"
+                    data-testid="lang-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Translation Services -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔧 Translation Services at Venues</div>
+        </div>
+        <div class="grid-3">
+          <div class="access-feature">
+            <div class="access-icon">📟</div>
+            <div class="access-content"><h4>Digital Signage (32 Languages)</h4><p>All wayfinding and safety signage dynamically translated at every venue. AI-updated in real time.</p></div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">🎧</div>
+            <div class="access-content"><h4>AI Audio Commentary</h4><p>Match commentary and stadium announcements available in 8 languages via the FIFA App.</p></div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">💬</div>
+            <div class="access-content"><h4>Human Interpreter Desks</h4><p>Multilingual volunteer interpreters stationed at all information kiosks. 32 languages covered.</p></div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">📱</div>
+            <div class="access-content"><h4>ImmersiveTranslate Web App</h4><p>Translate any FIFA website, digital ticket, or FAQ page in real time using ImmersiveTranslate browser extension.</p></div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">🤖</div>
+            <div class="access-content"><h4>AI Chatbot (All Languages)</h4><p>The StadiumIQ AI assistant responds in your language. Ask about seats, transport, food, and more.</p></div>
+          </div>
+          <div class="access-feature">
+            <div class="access-icon">🆘</div>
+            <div class="access-content"><h4>Emergency Alerts</h4><p>All safety and evacuation alerts broadcast in the fan's registered language via FIFA App push notifications.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SECTION: SUSTAINABILITY
+    ══════════════════════════════════════════ -->
+    <section class="page-section" id="section-sustainability" aria-labelledby="sustainabilityTitle">
+      <div class="section-header">
+        <div class="section-eyebrow">Green FIFA 2026</div>
+        <h2 class="section-title" id="sustainabilityTitle">🌱 Sustainability <span>Dashboard</span></h2>
+        <p class="section-subtitle">AI-optimized energy, water, waste, and carbon management across all 16 host venues.</p>
+      </div>
+
+      <div class="grid-4 mb-4">
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#39ff88,#00d4ff)">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-value">68%</div>
+          <div class="stat-label">Renewable Energy</div>
+          <div class="stat-delta up">↑ Solar + Wind</div>
+        </div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#00d4ff,#39ff88)">
+          <div class="stat-icon">💧</div>
+          <div class="stat-value">87%</div>
+          <div class="stat-label">Water Conservation</div>
+          <div class="stat-delta up">↑ vs 2022</div>
+        </div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#39ff88,#d4af37)">
+          <div class="stat-icon">♻️</div>
+          <div class="stat-value">74%</div>
+          <div class="stat-label">Waste Recycled</div>
+          <div class="stat-delta up">↑ 26% landfill reduction</div>
+        </div>
+        <div class="stat-card" style="--gradient:linear-gradient(90deg,#d4af37,#39ff88)">
+          <div class="stat-icon">🌍</div>
+          <div class="stat-value">-31%</div>
+          <div class="stat-label">Carbon vs Qatar</div>
+          <div class="stat-delta up">↑ AI-optimized logistics</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <div class="card">
+          <div class="card-header"><div class="card-title">⚡ Energy by Venue (MWh Today)</div></div>
+          <canvas id="energyChart" height="200" aria-label="Energy consumption by venue"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🌿 Sustainability Goals Progress</div></div>
+          <div style="padding-top:8px;">
+            <div class="progress-wrap" style="margin-bottom:20px;">
+              <div class="progress-meta"><span>🔋 Renewable Energy Target (75%)</span><span>68%</span></div>
+              <div class="eco-meter"><div class="eco-fill" style="width:91%"></div></div>
+            </div>
+            <div class="progress-wrap" style="margin-bottom:20px;">
+              <div class="progress-meta"><span>💧 Water Conservation (90%)</span><span>87%</span></div>
+              <div class="eco-meter"><div class="eco-fill" style="width:97%"></div></div>
+            </div>
+            <div class="progress-wrap" style="margin-bottom:20px;">
+              <div class="progress-meta"><span>♻️ Waste Diversion (80%)</span><span>74%</span></div>
+              <div class="eco-meter"><div class="eco-fill" style="width:93%"></div></div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-meta"><span>🌍 Carbon Reduction (-40%)</span><span>-31%</span></div>
+              <div class="eco-meter"><div class="eco-fill" style="width:78%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🤖 AI Sustainability Recommendations</div></div>
+        <div class="grid-3">
+          <div class="dim-ice-card design" style="border-radius:var(--radius-lg);">
+            <h4>⚡ Energy Optimization</h4>
+            <p>AI detected SoFi Stadium HVAC running at 12% overcapacity. Auto-throttling initiated — estimated 340 kWh saving per match day.</p>
+          </div>
+          <div class="dim-ice-card info" style="border-radius:var(--radius-lg);">
+            <h4>🚌 Transport Modal Shift</h4>
+            <p>Shifting 8% more fans to public transit would reduce CO₂ by 420 tonnes this tournament. AI fan nudge campaign deployed via FIFA App.</p>
+          </div>
+          <div class="dim-ice-card mgmt" style="border-radius:var(--radius-lg);">
+            <h4>💧 Water Reuse Alert</h4>
+            <p>Arrowhead Stadium greywater system underutilized at 43%. AI recommends activating secondary recycling loop — saves 18,000 liters/day.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- end main-content -->
+
+</div><!-- end app-shell -->
+
+<!-- ─── AI Chat Panel ──────────────────────── -->
+<aside class="chat-panel" id="chatPanel" role="complementary" aria-label="AI Assistant">
+  <div class="chat-header">
+    <div class="chat-ai-info">
+      <div class="ai-avatar">🤖</div>
+      <div>
+        <div class="ai-name">StadiumIQ Assistant</div>
+        <div class="ai-status"><div class="live-dot"></div> Nemotron Ultra 253B · Online</div>
+      </div>
+    </div>
+    <button class="chat-close-btn" onclick="toggleChat()" aria-label="Close AI assistant">✕</button>
+  </div>
+
+  <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Chat conversation">
+    <div class="chat-msg ai">
+      <div class="msg-avatar">🤖</div>
+      <div>
+        <div class="msg-bubble">
+          👋 Hello! I'm <strong>StadiumIQ</strong>, your AI assistant for FIFA World Cup 2026.<br/><br/>
+          I can help you with:
+          <ul style="margin-top:8px;padding-left:16px;line-height:2;">
+            <li>🗺️ Venue navigation &amp; directions</li>
+            <li>👥 Crowd &amp; safety information</li>
+            <li>🚌 Transport routes &amp; schedules</li>
+            <li>♿ Accessibility services</li>
+            <li>🌐 Info in your language</li>
+            <li>⚽ Match schedule &amp; results</li>
+          </ul>
+          <br/>What can I help you with today?
+        </div>
+        <div class="msg-time">StadiumIQ · just now</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-suggestions" id="chatSuggestions">
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">🗺️ Navigate to AT&T Stadium</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">🚌 Shuttle schedule Dallas</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">♿ Accessible seating info</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">👥 Is it crowded right now?</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">⚽ Today's matches</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">🌐 Habla español</button>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="chat-input-wrap">
+      <!-- A7: autocomplete/spellcheck for chat input -->
+      <textarea class="chat-input" id="chatInput" rows="1"
+                placeholder="Ask anything about FIFA 2026..."
+                onkeydown="handleChatKey(event)"
+                aria-label="Type your message to the AI assistant"
+                autocomplete="off"
+                spellcheck="false"
+                data-testid="chat-input"></textarea>
+      <button class="chat-send-btn" onclick="sendMessage()"
+              aria-label="Send message"
+              data-testid="chat-send-btn">➤</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Hidden Google Translate widget host -->
+<div id="gt_element" style="display:none;position:fixed;bottom:0;left:0;z-index:-1;" aria-hidden="true"></div>
+
+<!-- Suppress Google Translate top-bar banner -->
+<style>
+  .goog-te-banner-frame, .skiptranslate { display:none !important; }
+  body { top: 0 !important; }
+  #gt_element .goog-te-gadget { display:none; }
+</style>
+
+<!-- Scripts -->
+<script src="app.js"></script>
+<script src="crowd.js"></script>
+<script src="navigation.js"></script>
+<script src="transport.js"></script>
+<script src="accessibility.js"></script>
+</body>
+</html>
